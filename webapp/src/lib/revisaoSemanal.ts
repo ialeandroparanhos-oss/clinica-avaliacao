@@ -58,28 +58,28 @@ export function revisaoSemanalAtrasada(r: RevisaoSemanal = ULTIMA_REVISAO_SEMANA
 }
 
 export const ULTIMA_REVISAO_SEMANAL: RevisaoSemanal = {
-  data: "2026-11-23",
-  proxima: "2026-11-30",
+  data: "2026-12-07",
+  proxima: "2026-12-14",
   resumo: [
-    "Rodada de 23/11/2026 (a anterior registrada era de 19/10, com ajustes até 26/10: houve um intervalo de cerca de 4 semanas sem rodada). Sem erro técnico: tsc sem erros, repositório sem pendências, último envio (55f28cb) publicado e READY na Vercel; revisão da literatura em 52 de 180 dias.",
-    "Uso: a base cresceu de 4 para 18 pacientes (16 anamneses concluídas, 2 em andamento), mas só 4 têm avaliação física e 3 têm avaliação postural, funcional, cardiorrespiratória e plano: a fila de quem aguarda avaliação é grande. Há 2 pacientes com vídeo na análise de movimento e 1 registro com nome de teste na base.",
-    "Literatura (outubro/novembro de 2026): 1 estudo útil (validação de pose de câmera única, joelho), que reforça o aviso de margem de erro já existente; nada obriga a mudar regra. 2 propostas novas aguardam decisão (N2 e P3). Propostas anteriores sem mudança de status.",
+    "Rodada de 07/12/2026 (a de 30/11 não está registrada). Sem erro no app: tsc sem erros, os 2 testes de lógica passaram, repositório sem pendências, último envio (1e48ffb) publicado e READY na Vercel; revisão da literatura em 66 de 180 dias.",
+    "Uso: NÃO foi possível conferir. O conector do banco (Supabase) recusou a consulta por falha de senha, em quatro tentativas, embora o projeto apareça como ativo. Os números de uso abaixo são os de 23/11 e podem estar desatualizados.",
+    "Desde a última rodada: cartão para enviar a anamnese pelo WhatsApp, pareceres automáticos com barra de situação e o quadro de avaliações fundamentais.",
+    "Literatura: 3 estudos úteis como candidatos, nenhum obriga a mudar regra. 1 proposta nova (N3: duas pendências desatualizadas na página Estudos). Com N2 e P3, são 3 aguardando decisão.",
   ],
   verificacoes: [
-    { rotulo: "Verificação de tipos (tsc --noEmit)", resultado: "sem erros (as dependências locais estavam incompletas e foram reinstaladas com npm install; nenhum arquivo versionado mudou)", ok: true },
-    { rotulo: "Repositório e publicação", resultado: "sem arquivos pendentes; HEAD igual a origin/main; último deploy de produção READY (commit 55f28cb)", ok: true },
-    { rotulo: "Revisão da literatura por agente", resultado: "02/10/2026, 52 de 180 dias: em dia", ok: true },
-    { rotulo: "Dados de teste no banco", resultado: "1 registro com nome de teste encontrado; não foi mexido (ver proposta N2)", ok: false },
-    { rotulo: "Itens a conferir (página Estudos)", resultado: "16 itens abertos, nenhum resolvido desde a rodada anterior (o mais antigo, M2, adiado há 35 dias)", ok: false },
-    { rotulo: "Testes de lógica em pasta de rascunho", resultado: "não havia conjunto de testes disponível nesta sessão; só o tsc foi rodado", ok: false },
+    { rotulo: "Verificação de tipos (tsc --noEmit)", resultado: "sem erros", ok: true },
+    { rotulo: "Testes de lógica (webapp/scripts)", resultado: "avaliações fundamentais e pareceres: todos passaram", ok: true },
+    { rotulo: "Repositório e publicação", resultado: "sem arquivos pendentes; HEAD igual a origin/main; último deploy de produção READY (commit 1e48ffb)", ok: true },
+    { rotulo: "Revisão da literatura por agente", resultado: "02/10/2026, 66 de 180 dias: em dia", ok: true },
+    { rotulo: "Consulta ao banco (só contagens)", resultado: "FALHOU: o conector do Supabase respondeu \"password authentication failed\"; o projeto consta como ativo. Uso e dados de teste não foram conferidos, e não foi verificado se o app em si lê o banco normalmente", ok: false },
+    { rotulo: "Itens a conferir (página Estudos)", resultado: "16 itens listados, dos quais 2 já resolvidos em 19/10 e não retirados (proposta N3)", ok: false },
   ],
   uso: [
-    "18 pacientes na base (4 em 19/10); 16 com anamnese concluída, 2 em andamento, nenhum não iniciado; 12 com algum alerta.",
-    "4 pacientes com avaliação física; 3 com avaliação postural, funcional, cardiorrespiratória e plano.",
-    "%G: 4 pacientes com protocolo de dobras registrado e 1 com %G por bioimpedância preenchido (2 têm campos de bioimpedância).",
-    "Análise de movimento usada em 2 pacientes; 2 pacientes com vídeo (4 registros de vídeo no histórico, todos com a adequação registrada). Contagem por busca de texto, sem separar os vereditos com segurança.",
-    "1 registro com nome de teste na base.",
-    "Última atividade na base: 11/11/2026.",
+    "Sem contagem nova nesta rodada (falha de acesso ao banco). Os números abaixo são os da rodada de 23/11/2026.",
+    "(23/11) 18 pacientes; 16 anamneses concluídas, 2 em andamento; 12 com algum alerta.",
+    "(23/11) 4 com avaliação física; 3 com avaliação postural, funcional, cardiorrespiratória e plano.",
+    "(23/11) 4 com protocolo de dobras e 1 com %G por bioimpedância; análise de movimento e vídeo em 2 pacientes.",
+    "(23/11) 1 registro com nome de teste; última atividade em 11/11/2026.",
   ],
   agentes: [
     {
@@ -90,8 +90,18 @@ export const ULTIMA_REVISAO_SEMANAL: RevisaoSemanal = {
         "A busca de triagem pré-exercício (2025 em diante) só trouxe estudos de eletrocardiograma em atletas, fora do público da clínica: sem mudança na triagem.",
         "Rodada de 23/11: a base foi de 4 para 18 pacientes; 16 concluíram a anamnese, mas só 4 têm avaliação física. A coluna Avaliação (N1) já mostra essa fila. A busca nova de triagem trouxe só uma revisão sobre atletas com canalopatias genéticas (Sports Med, nov/2026): fora do público da clínica, descartada.",
         "Há 1 registro com nome de teste na base (conferido só por contagem; não foi mexido).",
+        "Rodada de 07/12: entrou em 26/11 o quadro de avaliações fundamentais (EWGSOP2, diretriz de quedas e ACSM conferidos; o restante marcado na tela como critério prático). A busca de triagem trouxe só estudos de atletas competitivos (consenso, ECG com IA e série de casos de QT): descartados. O banco não pôde ser consultado, e a página Estudos ainda lista 2 pendências já resolvidas (N3).",
       ],
       sugestoes: [
+        {
+          id: "N3",
+          titulo: "Atualizar a lista de itens a conferir da página Estudos (2 itens já resolvidos)",
+          porque: "A lista ainda mostra o tom de \"Ruim\" e \"Muito ruim\" nos slides (C1, feita em 19/10) e a regra antiga de sarcopenia \"massa magra < 90% da meta\" (trocada pela I1 em 19/10). Quem lê a página pode achar que nada foi feito ou que a regra antiga ainda vale.",
+          risco: "Baixo: é só texto da lista; nenhum cálculo ou classificação muda.",
+          evidencia: "Conferência desta rodada: estudos.ts comparado com o registro das decisões e com o código da triagem de sarcopenia.",
+          opiniao: "Recomendo aprovar: retirar o item dos slides e reescrever o de sarcopenia para a regra atual. Prefiro reescrever a apagar o de sarcopenia, porque a panturrilha abaixo de 31 cm continua vindo de amostra pequena e hospitalar e o índice de massa magra por dobras ou bioimpedância é só uma estimativa.",
+          status: "aguardando_decisao",
+        },
         {
           id: "N2",
           titulo: "Você conferir e retirar o registro de teste da base",
@@ -119,6 +129,7 @@ export const ULTIMA_REVISAO_SEMANAL: RevisaoSemanal = {
       achados: [
         "4 de 4 anamneses concluídas; 3 com alertas.",
         "A busca de triagem PHQ-2 e GAD-2 só trouxe estudos de populações específicas (gestantes e síndrome do ovário policístico): sem base para mudar o ponto de corte.",
+        "Rodada de 07/12: a busca de PHQ-2 e GAD-2 trouxe estudos de gestantes (PHQ-9), linguagem falada na depressão e um de teleodontologia, fora do tema: descartados. Sem mudança sugerida.",
       ],
       sugestoes: [
         {
@@ -141,6 +152,7 @@ export const ULTIMA_REVISAO_SEMANAL: RevisaoSemanal = {
         "Um estudo populacional turco de 2026 (Int J Obes) propôs corte de IMC de 28,8 para obesidade com base em bioimpedância, reforçando que o IMC varia por população: o sistema já usa o IMC só como triagem, sem mudança.",
         "As tabelas Pollock & Wilmore e de massa magra continuam sem conferência no livro (pendência aberta; M2 adiada há 35 dias).",
         "Rodada de 23/11: já há 1 paciente com %G por bioimpedância preenchido, então a proteção contra divergência entre métodos (alerta de números que não fecham, 30/10) passou a ter uso real. A busca nova trouxe pontos de corte de índice de massa gorda em idosos sauditas por bioimpedância (Front Nutr 2026), população diferente: descartada, sem mudança.",
+        "Rodada de 07/12: um estudo de validação (Campa 2026, 515 adultos de 18 a 45 anos) relata que as equações antropométricas já publicadas que ele comparou subestimaram a massa gorda contra DXA; o resumo não diz quais, então não dá para afirmar que vale para as usadas no sistema. Fica como candidato, sem mudança. Descartados: equação para a seleção mexicana de futebol e equações de dobras com adipômetro digital em idosos (outras equações).",
       ],
       sugestoes: [
         {
@@ -174,6 +186,7 @@ export const ULTIMA_REVISAO_SEMANAL: RevisaoSemanal = {
         "Nenhum vídeo foi enviado ainda: os limites de adequação do vídeo seguem sem calibração com casos reais.",
         "Rodada de 23/11: já há 2 pacientes com vídeo na análise de movimento (4 registros de vídeo no histórico), mas só de poucos movimentos; a calibração dos limites (P2) segue aberta.",
         "Um estudo de nov/2026 (JMIR Rehabil Assist Technol) com 15 adultos saudáveis testou pose de câmera única no joelho: a concordância dependeu do movimento (agachamento razoável, levantar da cadeira menor, apoio unipodal ruim) e 15,7% das medições falharam no critério de confiança; os autores não apoiam trocar a goniometria nem decidir com precisão no seguimento.",
+        "Rodada de 07/12: um estudo de 2026 (Pratapneni, IEEE Access, 51 participantes) com outro modelo de pose de câmera única (MeTRAbs), incluindo flexão de tronco, achou erro de 2° a 11° nos ângulos, em grande parte sistemático. Não valida o nosso motor. Uma revisão de escopo sobre captura com celular (Sensors 2026) mostra relato de validade muito irregular. A P2 (vídeos reais) segue aberta; o uso de vídeo não pôde ser contado.",
       ],
       sugestoes: [
         {
@@ -209,11 +222,12 @@ export const ULTIMA_REVISAO_SEMANAL: RevisaoSemanal = {
     },
     {
       id: "rita",
-      situacao: "atencao",
+      situacao: "sem_mudanca",
       achados: [
         "Uma coorte de 13.423 idosos de 65 anos ou mais em Taiwan (JAMA Netw Open 2026) associou melhor desempenho no levantar da cadeira, apoio unipodal, 8-foot up-and-go (parente do TUG) e teste do degrau de 2 minutos a menor mortalidade por todas as causas, de forma graduada (estudo observacional).",
         "A busca de sarcopenia e dinamometria só trouxe estudos em populações hospitalares e renais: sem base para mudar os cortes de força.",
         "Rodada de 23/11: a busca nova de dinamometria trouxe cortes de força de preensão em turcos de 20 a 39 anos (Ir J Med Sci 2026), população e idade fora do público da clínica: descartada, sem mudança.",
+        "Rodada de 07/12: a busca de TUG trouxe cortes de risco de queda em idosos da Tailândia (retrospectivo, referência por questionário), um estudo em distúrbios vestibulares e um sobre o questionário SARC-F: nenhum justifica trocar os cortes. Sem mudança sugerida.",
       ],
       sugestoes: [
         {
@@ -236,6 +250,7 @@ export const ULTIMA_REVISAO_SEMANAL: RevisaoSemanal = {
         "O conteúdo das 30 condições da aba Condições de saúde foi escrito por IA e ainda não passou por revisão clínica; 10 condições seguem sem fonte conferida.",
         "A busca de diretrizes de exercício em doenças crônicas não trouxe nada que contradiga o conteúdo atual.",
         "Rodada de 23/11: a revisão clínica das 30 condições (I2) segue com você; a busca nova trouxe só uma revisão de fragilidade em insuficiência cardíaca, que não muda o conteúdo atual.",
+        "Rodada de 07/12: a busca de diretrizes trouxe só doenças respiratórias (pneumonia, reabilitação pulmonar, doença intersticial), sem efeito sobre o conteúdo. A revisão clínica das condições (I2) segue com você. A pendência de sarcopenia na página Estudos descreve a regra antiga (ver N3).",
       ],
       sugestoes: [
         {
@@ -267,15 +282,17 @@ export const ULTIMA_REVISAO_SEMANAL: RevisaoSemanal = {
         "Dos 4 pacientes, 2 têm plano; todos os planos mantêm o treino de força em 2 ou mais dias por semana.",
         "As buscas de treino de força e de exercício em câncer trouxeram revisões sem nada que mude as regras do plano.",
         "Rodada de 23/11: 3 pacientes têm plano. Desde 26/10 o plano ganhou a sequência dos serviços da clínica e a estratégia inicial (30, 90 e 180 dias), com decisão do avaliador; sem proposta nova. A busca de treino de força em idosos trouxe apenas uma meta-análise de treino de equilíbrio e cognição, que não muda as regras: sem mudança sugerida.",
+        "Rodada de 07/12: uma meta-análise (Lin 2026, Braz J Phys Ther) sugere que o exercício supervisionado reduz mais a pressão sistólica que o não supervisionado em hipertensos e pré-hipertensos (cerca de 3,5 mmHg, com heterogeneidade alta). Fica como candidato; não muda as regras do plano. Descartados: ombro após artroplastia e alongamento e rigidez arterial.",
       ],
       sugestoes: [],
     },
     {
       id: "clara",
-      situacao: "atencao",
+      situacao: "sem_mudanca",
       achados: [
         "Os slides mostram os níveis \"Ruim\" e \"Muito ruim\" do %G com o paciente presente.",
         "A busca de comunicação de resultados ao paciente não trouxe estudo verificado utilizável nesta semana.",
+        "Rodada de 07/12: um estudo sobre resumos de alta simplificados por IA concluiu que a revisão humana continua essencial, o que o sistema já adota. Os demais (intérprete em transplante, endometriose) são de outro público. Sem mudança sugerida.",
       ],
       sugestoes: [
         {
@@ -296,16 +313,42 @@ export const ULTIMA_REVISAO_SEMANAL: RevisaoSemanal = {
       achados: [
         "O mesmo estudo de Taiwan (2026) inclui o teste do degrau de 2 minutos como medida de capacidade cardiorrespiratória em idosos, associada a menor mortalidade.",
         "A busca de percentis de aptidão cardiorrespiratória não trouxe tabela de referência nova: sem mudança nas faixas de VO2máx.",
+        "Rodada de 07/12: a busca trouxe valores de VO2máx de jovens do Sri Lanka (20 a 25 anos): descartado. Sem mudança sugerida.",
       ],
       sugestoes: [],
     },
   ],
   lembretes: [
-    "N2 e P3 (novas, 23/11): aguardam a sua decisão. N2: conferir e apagar você mesmo o registro de teste da base.",
+    "N3 (nova, 07/12), N2 e P3 (23/11): aguardam a sua decisão. N2: conferir e apagar você mesmo o registro de teste da base, se ainda existir.",
+    "Banco (07/12): a revisão não conseguiu consultar o Supabase (falha de senha no conector). Reconecte o conector do Supabase no aplicativo Claude e confira se a lista de pacientes abre normalmente no site.",
     "I2 (em andamento): a etiqueta já está nas 30 condições; a revisão clínica dos textos é sua. Diga quais condições você revisou (sugestão: hipertensão, diabetes, obesidade, dor lombar e artrose) e a etiqueta sai dessas, com seu nome e a data.",
     "P2 (de volta, em 26/10/2026): o vídeo voltou ao modo simples da aba Postural. Para calibrar os limites de adequação faltam vídeos reais de outros movimentos além da flexão (agachamento e, se usar, os do modo avançado), de lado e de frente, filmados como no guia de desenhos (POP, etapa 9). Também servem fotos e vídeos reais de pessoas para conferir as sugestões automáticas (graus nas fotos e observações nos movimentos), que até agora só foram testadas com pontos sintéticos. Quando enviar alguns, eu ajusto.",
   ],
   candidatos: [
+    {
+      pmid: "42748538",
+      citacao: "Lin CW, Liu J, Lin CF, et al. Braz J Phys Ther 2026;31(1):101652",
+      titulo: "Supervised versus non-supervised exercise intervention for blood pressure reduction in patients with hypertension and prehypertension: a systematic review and meta-analysis",
+      agente: "theo",
+      oQueDiz: "11 estudos (10 na meta-análise): o exercício supervisionado reduziu mais a pressão sistólica que o não supervisionado (diferença de -3,46 mmHg; IC95% -5,94 a -0,97); na diastólica não houve diferença significativa.",
+      limite: "Heterogeneidade alta e qualidade metodológica de razoável a boa; os autores pedem cautela. Texto completo não lido. DOI 10.1016/j.bjpt.2026.101652.",
+    },
+    {
+      pmid: "42580985",
+      citacao: "Campa F, Vaquero-Cristóbal R, Baglietto N, et al. Nutr Metab Cardiovasc Dis 2026;36(12):104868",
+      titulo: "Development and validation of new anthropometric equations to estimate fat mass in young adult men and women",
+      agente: "marco",
+      oQueDiz: "515 adultos de 18 a 45 anos, DXA como referência: novas equações com 8 e 4 dobras (padrão ISAK) explicaram 82% e 80% da massa gorda; as equações já publicadas que foram comparadas subestimaram a massa gorda.",
+      limite: "Adultos jovens saudáveis; o resumo não diz quais equações foram comparadas nem traz as novas. Texto completo não lido. DOI 10.1016/j.numecd.2026.104868.",
+    },
+    {
+      pmid: "42238785",
+      citacao: "Pratapneni A, Halvorson R, Silvestros P, et al. IEEE Access 2026;14:66264-66274",
+      titulo: "Validating Single-Camera Pose Estimation Against Multi-Camera Motion Capture for Accessible Biomechanical Assessment",
+      agente: "paula",
+      oQueDiz: "51 participantes, marcha, sentar e levantar e flexão e extensão de tronco: erro dos ângulos de 2,10° a 10,98°, ICC de amplitude acima de 0,93 e erro predominantemente sistemático.",
+      limite: "Modelo MeTRAbs, não validação do motor do sistema; comparação com sistema de várias câmeras. Texto completo não lido. DOI 10.1109/access.2026.3687207.",
+    },
     {
       pmid: "42976294",
       citacao: "Yue X, Gu Y, Yu B. JMIR Rehabil Assist Technol 2026;13:e102399",
@@ -313,22 +356,6 @@ export const ULTIMA_REVISAO_SEMANAL: RevisaoSemanal = {
       agente: "paula",
       oQueDiz: "15 adultos saudáveis, vista lateral com celular: a concordância com goniômetro/anotação em vídeo variou com a tarefa (ICC 0,77 no agachamento, 0,63 ao levantar da cadeira, 0,14 no apoio unipodal); 15,7% das medições falharam no critério de confiança; os autores dizem que os achados não sustentam substituir a goniometria nem decisões longitudinais precisas.",
       limite: "Joelho, adultos saudáveis, condições controladas; não valida o motor do sistema nem o tronco. Texto completo não lido.",
-    },
-    {
-      pmid: "42490640",
-      citacao: "Rode D, et al. PLoS One 2026;21:e0353801",
-      titulo: "Validation of markerless human pose estimation methods for clinical assessment of elbow range of motion",
-      agente: "paula",
-      oQueDiz: "46 pacientes com doença de ombro ou cotovelo; um método de pose monocular teve concordância de 0,92 na flexão (erro mínimo detectável de 6,74°) e superou a avaliação visual; na extensão a avaliação visual foi melhor que os dois métodos automáticos.",
-      limite: "Cotovelo, não tronco; vídeo de laboratório; não valida o motor usado no sistema.",
-    },
-    {
-      pmid: "42362716",
-      citacao: "Özsaydı SZ, et al. Int J Obes (Lond) 2026;50:1988-1994",
-      titulo: "Reassessing BMI thresholds for obesity: a population-based study in Turkish adults",
-      agente: "marco",
-      oQueDiz: "Em adultos turcos de 18 a 65 anos, com %G por bioimpedância, o melhor corte de IMC para obesidade foi de cerca de 28,8 kg/m², abaixo de 30.",
-      limite: "População turca e bioimpedância; reforça que o IMC varia por população e não se aplica diretamente ao Brasil.",
     },
   ],
 };

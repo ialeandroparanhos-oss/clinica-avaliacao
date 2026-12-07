@@ -104,6 +104,42 @@ Cada rodada é feita por quem a executa em nome da Dra. Nina (assistente de IA),
 
 ---
 
+## 2.3 Rodada de 07/12/2026
+
+**Resumo:** a rodada de 30/11 não está registrada. Sem erro no app: `tsc --noEmit` sem erros, os 2 testes de lógica de `webapp/scripts` passaram, repositório sem pendências, HEAD igual a origin/main (1e48ffb) e deploy de produção READY na Vercel; revisão da literatura em 66 de 180 dias.
+
+**Falha registrada: o banco não pôde ser consultado.** O conector do Supabase respondeu "password authentication failed" em quatro tentativas (o projeto consta como ativo). Não houve contagem de uso, de vídeos nem conferência de dados de teste, e não foi verificado se o app em si lê o banco normalmente. A página Estudos repete os números de 23/11, marcados como antigos.
+
+**Desde a última rodada (git):** cartão para enviar a anamnese pelo WhatsApp; pareceres automáticos com barra de situação; quadro de avaliações fundamentais (26/11).
+
+**Candidatos a referência (existência conferida no PubMed e resumo lido; texto completo não lido; não adotados):**
+
+| PMID | Estudo | Agente | O que o resumo diz | Limite |
+|---|---|---|---|---|
+| 42748538 | Lin CW, Liu J, Lin CF, et al. Braz J Phys Ther 2026;31(1):101652 | Theo | 11 estudos (10 na meta-análise): o exercício supervisionado reduziu mais a pressão sistólica que o não supervisionado (diferença de -3,46 mmHg; IC95% -5,94 a -0,97); na diastólica não houve diferença significativa. | Heterogeneidade alta e qualidade metodológica de razoável a boa; os autores pedem cautela. Texto completo não lido. DOI 10.1016/j.bjpt.2026.101652. |
+| 42580985 | Campa F, Vaquero-Cristóbal R, Baglietto N, et al. Nutr Metab Cardiovasc Dis 2026;36(12):104868 | Marco | 515 adultos de 18 a 45 anos, DXA como referência: novas equações com 8 e 4 dobras (padrão ISAK) explicaram 82% e 80% da massa gorda; as equações já publicadas que foram comparadas subestimaram a massa gorda. | Adultos jovens saudáveis; o resumo não diz quais equações foram comparadas nem traz as novas. Texto completo não lido. DOI 10.1016/j.numecd.2026.104868. |
+| 42238785 | Pratapneni A, Halvorson R, Silvestros P, et al. IEEE Access 2026;14:66264-66274 | Paula | 51 participantes, marcha, sentar e levantar e flexão e extensão de tronco: erro dos ângulos de 2,10° a 10,98°, ICC de amplitude acima de 0,93 e erro predominantemente sistemático. | Modelo MeTRAbs, não validação do motor do sistema; comparação com sistema de várias câmeras. Texto completo não lido. DOI 10.1109/access.2026.3687207. |
+
+O candidato de 23/11 (PMID 42976294, proposta P3) continua na página.
+
+**Descartados:** triagem cardíaca de atletas competitivos; PHQ-9 em gestantes, linguagem falada na depressão e teleodontologia; equações de dobras para jogadoras mexicanas e para idosos com adipômetro digital; cortes de TUG na Tailândia, Mini-BESTest vestibular e SARC-F; doenças respiratórias; ombro após artroplastia e alongamento; resumos de alta por IA, intérprete em transplante e endometriose; VO2máx no Sri Lanka. Motivo: outro público ou sem efeito sobre as regras.
+
+**Proposta nova (aguardando decisão):**
+
+| Id | Agente | Proposta | Opinião do agente | Risco |
+|---|---|---|---|---|
+| N3 | Nina | Atualizar a lista de itens a conferir da página Estudos (2 itens já resolvidos) | Recomenda aprovar: retirar o item dos slides e reescrever o de sarcopenia para a regra atual (sem apagar, porque os limites continuam) | Baixo |
+
+**Aguardam decisão:** N3, N2 (recomenda aprovar, se o registro for mesmo de teste) e P3 (recomenda aprovar só como referência). **Propostas anteriores:** sem mudança de status (N1, S1, P1, R1, C1, I1 feitas; I2 aprovada; M1 recusada; M2 adiada há 49 dias; P2 aprovada, em andamento).
+
+**Pendências abertas:** itens da página Estudos abertos desde outubro (tabelas Pollock & Wilmore há 59 dias; revisão clínica das condições, I2; vídeos reais, P2).
+
+**Lembretes ativos:** P2 (vídeos reais), I2 (dizer quais condições revisou), decisões de N2, N3 e P3, e reconectar o Supabase.
+
+**Próxima rodada:** 14/12/2026.
+
+---
+
 ## 3. Como registrar a decisão sobre uma proposta
 
 O profissional responde, por exemplo, "aprovo N1 e P1, recuso M1". A rodada seguinte (ou a sessão em que a resposta chegar) muda o **status** da proposta em `revisaoSemanal.ts` para aprovada ou recusada, implementa as aprovadas, atualiza os documentos afetados e marca como feita. Propostas recusadas não voltam a ser sugeridas sem fato novo.
