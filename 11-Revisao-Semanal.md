@@ -140,6 +140,28 @@ O candidato de 23/11 (PMID 42976294, proposta P3) continua na página.
 
 ---
 
+## 2.4 Rodada de 15/12/2026
+
+**Resumo:** rodada agendada para 14/12, concluída em 15/12. Sem erro no app: `tsc --noEmit` sem erros, os 2 testes de lógica de `webapp/scripts` passaram, repositório sem pendências, HEAD igual a origin/main (96bb1c6) e deploy de produção READY na Vercel; revisão da literatura em 74 de 180 dias.
+
+**Falha registrada, de novo: o banco não pôde ser consultado.** O conector do Supabase respondeu "Connection terminated due to connection timeout" em duas tentativas (em 07/12 foi falha de senha); o projeto consta ACTIVE_HEALTHY. Não houve contagem de uso nem conferência de dados de teste, e não foi verificado se o app em si lê o banco. Os números de uso seguem os de 23/11, marcados como antigos. É a segunda semana seguida sem uso agregado.
+
+**Desde a última rodada (git):** nenhum commit de código; o último é o registro de 07/12. Nenhuma decisão nova do profissional registrada.
+
+**Literatura:** buscas no PubMed só de entradas novas desde 01/12/2026 (uma por agente; o filtro por data de entrada foi escolhido para não repetir o que já foi visto). **Nenhum candidato novo.** Resumos lidos e descartados: ângulo de fase e massa celular na sarcopenia em idosos chineses (Front Public Health 2026), pneumonia comunitária (diretriz chinesa), diretriz chinesa de dieta e estilo de vida para emagrecer, exercício e depressão (revisão narrativa), restrição de fluxo sanguíneo em idosos (meta-análise, 6 estudos) e geometria de fascículos musculares. Motivo: outro público, outro método ou sem efeito sobre as regras. Em PHQ-2/GAD-2 e comunicação de resultados houve entradas novas, vistas só pelo identificador, sem relação evidente com mudança; nada adotado. Triagem pré-exercício, dobras contra DXA, pose por vídeo e VO2máx não trouxeram nada.
+
+**Propostas novas:** nenhuma. **Aguardam decisão:** N3 (recomenda aprovar: atualizar a lista da página Estudos), N2 (recomenda aprovar, se o registro for mesmo de teste; não pôde ser reconferido sem o banco) e P3 (recomenda aprovar só como referência). **Propostas anteriores:** sem mudança de status (N1, S1, P1, R1, C1, I1 feitas; I2 aprovada; M1 recusada; M2 adiada há 57 dias; P2 aprovada, em andamento).
+
+**Sem mudança sugerida** para os 9 agentes nesta rodada.
+
+**Pendências abertas:** tabelas Pollock & Wilmore há 67 dias; revisão clínica das condições (I2); vídeos reais (P2).
+
+**Lembretes ativos:** P2 (vídeos reais), I2 (dizer quais condições revisou), decisões de N2, N3 e P3, e reconectar o Supabase.
+
+**Próxima rodada:** 22/12/2026.
+
+---
+
 ## 3. Como registrar a decisão sobre uma proposta
 
 O profissional responde, por exemplo, "aprovo N1 e P1, recuso M1". A rodada seguinte (ou a sessão em que a resposta chegar) muda o **status** da proposta em `revisaoSemanal.ts` para aprovada ou recusada, implementa as aprovadas, atualiza os documentos afetados e marca como feita. Propostas recusadas não voltam a ser sugeridas sem fato novo.
