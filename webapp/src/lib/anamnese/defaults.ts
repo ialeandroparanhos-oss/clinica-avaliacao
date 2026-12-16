@@ -10,6 +10,7 @@ export const anamneseVazia: Anamnese = {
     atividades_diarias: "",
   },
   motivo: {
+    atendimento: "",
     motivo_procura: "",
     queixa_principal: "",
     atividades_perdidas: "",

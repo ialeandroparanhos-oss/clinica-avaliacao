@@ -94,6 +94,11 @@ export default function DetalhePaciente() {
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl text-ink">{paciente.nome}</h1>
+          {anamnese.motivo.atendimento && (
+            <span className={`mt-1 inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold ${anamnese.motivo.atendimento === "online" ? "border-info/40 bg-info-soft text-info" : "border-border bg-bg text-muted"}`}>
+              {anamnese.motivo.atendimento === "online" ? "Atendimento online" : "Atendimento presencial"}
+            </span>
+          )}
           <p className="text-muted text-sm mt-1">
             {dataNascimentoBR(paciente.data_nascimento)} · {paciente.telefone || "sem telefone"}
           </p>
@@ -606,6 +611,7 @@ function AbaAnamnese({ anamnese, status, paciente }: { anamnese: Anamnese; statu
       </Capitulo>
 
       <Capitulo titulo="Motivo da procura" aberto>
+        <Linha label="Atendimento" value={anamnese.motivo.atendimento === "online" ? "Online (à distância)" : anamnese.motivo.atendimento === "presencial" ? "Presencial" : null} />
         <Linha label="Motivo" value={anamnese.motivo.motivo_procura} />
         <Linha label="Queixa principal" value={anamnese.motivo.queixa_principal} />
         <Linha label="Dificuldades no dia a dia" value={anamnese.motivo.dificuldades} />

@@ -59,6 +59,7 @@ export function montarResumoTreino(paciente: PacienteRow): ResumoTreino {
     id: "objetivo",
     titulo: "Objetivo e motivação",
     itens: compactar([
+      item("Atendimento", a.motivo.atendimento === "online" ? "Online (à distância)" : a.motivo.atendimento === "presencial" ? "Presencial" : "", a.motivo.atendimento === "online" ? "atencao" : "normal"),
       item("Objetivo", txt(a.motivo.objetivos)),
       item("Motivo da procura", txt(a.motivo.motivo_procura)),
       item("Queixa principal", txt(a.motivo.queixa_principal)),
@@ -170,6 +171,7 @@ export function montarResumoTreino(paciente: PacienteRow): ResumoTreino {
   if (txt(ev.disponibilidade_tempo) === "") perguntar.push("Quantos dias por semana e quanto tempo por sessão consegue treinar?");
   rot.push(item("O que atrapalha treinar", lista(ev.barreiras_exercicio).join("; ")));
   if (lista(ev.barreiras_exercicio).length === 0) perguntar.push("O que mais costuma atrapalhar a constância no treino?");
+  if (!a.motivo.atendimento) perguntar.push("O atendimento será presencial ou online?");
   rot.push(item("Gosta de fazer (lazer)", [...lista(ev.lazer_opcoes), txt(ev.lazer)].filter(Boolean).join("; ")));
   rot.push(item("Profissão e jornada", [txt(a.contexto.profissao), txt(a.contexto.jornada_horas) ? `${txt(a.contexto.jornada_horas)} h por dia` : ""].filter(Boolean).join(", ")));
   rot.push(item("Esforço físico no trabalho", [a.contexto.exige_esforco_fisico === true ? "Sim" : a.contexto.exige_esforco_fisico === false ? "Não" : "", txt(a.contexto.demanda_fisica_trabalho)].filter(Boolean).join(": ")));

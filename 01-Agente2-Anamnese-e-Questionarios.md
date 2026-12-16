@@ -327,3 +327,7 @@ O parecer de cada agente (Sofia, Marco, Paula, Rita, Caio, Íris) é **redigido 
 
 ### Avaliações fundamentais a partir da anamnese (26/11/2026)
 As respostas da anamnese agora também dizem **o que medir** em cada setor: quadro "Avaliações fundamentais para este paciente" no topo das abas e pendências na barra fixa da ficha. Na própria aba Anamnese aparecem os módulos para casa que ficaram fundamentais (dor, sono, bem-estar; visão, audição e memória para 60+). Regras e fontes no documento 00.
+
+
+### Atendimento presencial ou online (16/12/2026)
+O próprio paciente marca na anamnese, no capítulo "O que te trouxe até aqui", se o atendimento será **presencial, na clínica** ou **online, à distância**. A resposta aparece: no topo da ficha (etiqueta), no quadro "Para o treino", na aba Anamnese, no relatório e, no painel inicial, ao lado do nome, com o filtro **Todos / Presencial / Online**. Fichas antigas ficam sem resposta (aparecem só em Todos) e o quadro "Perguntar agora" lembra de perguntar. No online, as avaliações fundamentais dizem como fazer cada uma à distância ou separam as que ficam "só no encontro presencial" (ver documento 00). Campo `motivo.atendimento`.

@@ -277,6 +277,7 @@ export default function RelatorioTecnico() {
 
         <Secao titulo="1. Resumo da anamnese">
           <dl>
+            <L label="Atendimento" value={anamnese.motivo.atendimento === "online" ? "Online (à distância)" : anamnese.motivo.atendimento === "presencial" ? "Presencial" : ""} />
             <L label="Motivo da procura" value={anamnese.motivo.motivo_procura} />
             <L label="Queixa principal" value={anamnese.motivo.queixa_principal} />
             <L label="Objetivos" value={anamnese.motivo.objetivos} />

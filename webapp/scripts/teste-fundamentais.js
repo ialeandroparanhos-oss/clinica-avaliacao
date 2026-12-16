@@ -65,4 +65,19 @@ ok(tem(l, "fisica.composicao", "fundamental") && tem(l, "fisica.circ_membros", "
 // 8) sono ruim
 l = ids({ ...base, anamnese: { sono: { qualidade_percebida: 1 } } });
 ok(tem(l, "anamnese.mod_sono", "fundamental"), "sono ruim: modulo sono");
+// 9) atendimento online: o que da para fazer a distancia e o que fica para o presencial
+const idosaOnline = { ...base, data_nascimento: "1950-01-01", anamnese: { motivo: { atendimento: "online", objetivos: "emagrecer" }, historico_saude: { quedas_12m: true }, atividade_fisica: { pratica_atual: false } } };
+l = ids(idosaOnline);
+const um = (id) => l.find((i) => i.id === id);
+ok(um("funcional.tug").comoOnline && !um("funcional.tug").soPresencial && um("funcional.tug").fontes.some((f) => f.pmid === "34956637"), "online: TUG por video, com fonte");
+ok(um("funcional.sentar_levantar").fontes.some((f) => f.pmid === "35742358"), "online: sentar e levantar cita Espin");
+for (const id of ["funcional.dinamometria", "funcional.tc6", "fisica.composicao"]) ok(um(id).soPresencial && um(id).comoOnline === null, "online: so presencial " + id);
+ok(!F.pendentesFundamentais(l).some((i) => i.soPresencial), "online: so presencial nao conta como pendencia");
+ok(um("cardio.evitar_maximo").soPresencial === false, "online: aviso continua aparecendo");
+const lp = ids({ ...idosaOnline, anamnese: { ...idosaOnline.anamnese, motivo: { atendimento: "presencial" } } });
+ok(lp.every((i) => !i.soPresencial && i.comoOnline === null), "presencial: nada muda");
+const R = load(root + "/lib/anamnese/resumoTreino.ts");
+const pergunta = "O atendimento ser\u00e1 presencial ou online?";
+ok(R.montarResumoTreino({ ...base, anamnese: { motivo: {} } }).perguntar.includes(pergunta), "sem resposta: perguntar agora");
+ok(!R.montarResumoTreino(idosaOnline).perguntar.includes(pergunta), "respondido: nao pergunta");
 console.log(falhas === 0 ? "TUDO OK" : "FALHAS: " + falhas);

@@ -20,6 +20,7 @@ const T: Record<string, string> = {
   "Como é sua rotina diária, de forma geral?": "Como é a rotina diária da pessoa, de forma geral?",
   "Seu trabalho exige esforço físico?": "O trabalho da pessoa exige esforço físico?",
   // motivo
+  "Como será o seu atendimento?": "Como será o atendimento da pessoa?",
   "O que te motivou a procurar a clínica?": "O que motivou a pessoa a procurar a clínica?",
   "Qual sua principal queixa hoje?": "Qual a principal queixa da pessoa hoje?",
   "Você sente dificuldade em alguma destas situações do dia a dia? (pode marcar mais de uma)": "A pessoa sente dificuldade em alguma destas situações do dia a dia? (pode marcar mais de uma)",
@@ -63,7 +64,7 @@ export function terceiraPessoa(texto: string): string {
 
 // Textos longos das etapas (parágrafos), em primeira e em terceira pessoa.
 export const PARAGRAFO_FINAL_PACIENTE =
-  "Obrigado por responder com atenção. Ao enviar, sua equipe de saúde vai revisar suas respostas antes da sua avaliação presencial. Se alguma resposta te deixou em dúvida, você pode voltar e ajustar antes de enviar.";
+  "Obrigado por responder com atenção. Ao enviar, sua equipe de saúde vai revisar suas respostas antes da sua avaliação. Se alguma resposta te deixou em dúvida, você pode voltar e ajustar antes de enviar.";
 export const PARAGRAFO_FINAL_CLINICA = "Confira as respostas com a pessoa. Ao enviar, elas ficam na ficha, na aba Anamnese. Se alguma resposta ficou em dúvida, volte e ajuste antes de enviar.";
 
 export const PARAGRAFO_BEM_ESTAR_PACIENTE =

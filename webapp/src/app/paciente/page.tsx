@@ -284,7 +284,7 @@ export default function PacientePage() {
           <h1 className="font-display text-2xl text-ink">Obrigado(a), {nome.split(" ")[0]}!</h1>
           <p className="text-muted text-sm mt-3 leading-relaxed">
             Suas respostas foram registradas com sucesso. A equipe da clínica vai usá-las para
-            preparar sua avaliação presencial. Você pode fechar esta página.
+            preparar {anamnese.motivo.atendimento === "online" ? "seu atendimento online" : "sua avaliação"}. Você pode fechar esta página.
           </p>
 
           {modulosPendentes.length > 0 && (
@@ -375,6 +375,17 @@ export default function PacientePage() {
 
           {step === 1 && (
             <StepShell title={q("O que te trouxe até aqui")} subtitle={q("Queremos entender de verdade o que você busca.")}>
+              <Field label={q("Como será o seu atendimento?")}>
+                <ChoiceGroup
+                  columns={2}
+                  options={[
+                    { value: "presencial", label: "Presencial, na clínica" },
+                    { value: "online", label: "Online, à distância" },
+                  ]}
+                  value={anamnese.motivo.atendimento}
+                  onChange={(v) => set("motivo", { atendimento: v })}
+                />
+              </Field>
               <Field label={q("O que te motivou a procurar a clínica?")}>
                 <TextArea
                   value={anamnese.motivo.motivo_procura}
