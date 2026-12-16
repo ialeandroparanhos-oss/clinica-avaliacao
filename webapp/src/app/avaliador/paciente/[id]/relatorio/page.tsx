@@ -23,7 +23,7 @@ import { CAMPOS_CIRCUNFERENCIA, calcularMassaMagraRelativa, expansibilidadeTorac
 import { paraNumero } from "@/lib/numeros";
 import { mensagemTecnica } from "@/lib/avaliacao/whatsapp";
 import { PainelSupervisao } from "@/components/avaliador/PainelSupervisao";
-import { PROFISSOES, ROTULO_PRIORIDADE_SERVICO, inicioDoServico, rotuloServico } from "@/lib/integracao/servicos";
+import { PROFISSOES, ROTULO_PRIORIDADE_SERVICO, inicioDoServico, rotuloServico, servicosDoAtendimento } from "@/lib/integracao/servicos";
 import { avaliarMobilidadeObjetiva, paresDeMobilidade } from "@/lib/avaliacao/mobilidade";
 import { percentualDoPrevisto, tc6Previsto } from "@/lib/avaliacao/tc6";
 import { nomeComTitulo, textoRevisao, type AgenteId } from "@/lib/agentes";
@@ -549,11 +549,11 @@ export default function RelatorioTecnico() {
               <strong>Plano provisório:</strong> gerado com poucos dados (confiança do perfil {{ alta: "alta", media: "média", baixa: "baixa" }[perfil.confianca]}; {dominiosSemDado(perfil).length} domínio(s) sem dado). Falta: {textoDominiosSemDado(perfil)}. Use como ponto de partida e revise quando a avaliação estiver completa.
             </p>
           )}
-          {plano?.servicos && plano.servicos.filter(itemAprovado).length > 0 && (
+          {servicosDoAtendimento(plano?.servicos ?? [], paciente).filter(itemAprovado).length > 0 && (
             <div className="mt-3">
               <p className="text-sm font-semibold text-ink">Serviços da clínica no plano</p>
               <ul className="list-disc list-inside text-sm text-muted space-y-1">
-                {plano.servicos.filter(itemAprovado).map((s) => (
+                {servicosDoAtendimento(plano?.servicos ?? [], paciente).filter(itemAprovado).map((s) => (
                   <li key={s.id}>
                     <strong className="text-ink">{rotuloServico(s)}</strong> ({ROTULO_PRIORIDADE_SERVICO[s.prioridade].toLowerCase()}; {inicioDoServico(s).quando === "agora" ? "começar agora" : "entra depois"}): {s.motivos.join("; ")}.{" "}
                     {s.beneficios && s.beneficios.length > 0 ? `Em que ajuda: ${s.beneficios.join("; ")}. ` : ""}

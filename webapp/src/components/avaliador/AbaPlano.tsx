@@ -32,7 +32,8 @@ import {
   type StatusItem,
 } from "@/lib/integracao/plano";
 import { mesclarEstrategia, sugerirEstrategia, textoEstrategia, type EstrategiaPlano } from "@/lib/integracao/estrategia";
-import { NOME_SERVICO, PROFISSOES, ROTULO_PRIORIDADE_SERVICO, inicioDoServico, rotuloServico, type EtapaServico, type PrioridadeServico, type ServicoPlano } from "@/lib/integracao/servicos";
+import { NOME_SERVICO, PROFISSOES, ROTULO_PRIORIDADE_SERVICO, inicioDoServico, rotuloServico, cabeNoAtendimento, servicosDoAtendimento, servicosSoPresenciais, type EtapaServico, type PrioridadeServico, type ServicoPlano } from "@/lib/integracao/servicos";
+import { atendimentoOnline } from "@/lib/avaliacao/avaliacoesFundamentais";
 
 const ORDEM_CATEGORIA: Categoria[] = ["seguranca", "encaminhamento", "intervencao", "orientacao", "reavaliacao"];
 
@@ -219,7 +220,9 @@ function PainelServicos({
   atualizar,
   remover,
   horizontes,
+  paciente,
 }: {
+  paciente: PacienteRow;
   servicos: ServicoPlano[];
   editandoId: string | null;
   setEditandoId: (id: string | null) => void;
@@ -227,7 +230,9 @@ function PainelServicos({
   remover: (id: string) => void;
   horizontes: { chave: Horizonte; titulo: string; curto: string }[];
 }) {
-  const ativos = servicos.filter((s) => statusDe(s) !== "discordo");
+  const online = atendimentoOnline(paciente);
+  const ativos = servicosDoAtendimento(servicos, paciente).filter((s) => statusDe(s) !== "discordo");
+  const soPresenciais = online ? servicosSoPresenciais(calcularPerfilIntegrado(paciente), paciente) : [];
   const atualizarEtapa = (s: ServicoPlano, i: number, patch: Partial<EtapaServico>) => atualizar(s.id, { etapas: s.etapas.map((e, k) => (k === i ? { ...e, ...patch } : e)) });
   return (
     <div className="rounded-2xl border border-border bg-surface p-5 space-y-4">
@@ -239,6 +244,24 @@ function PainelServicos({
           Só sugere o que tem um achado que o justifique; <strong>a decisão é sua e do paciente</strong>, e nada é oferecido sem a sua aprovação.
         </p>
       </div>
+
+      {online && (
+        <div className="rounded-xl border border-info/40 bg-info-soft px-4 py-3 text-sm space-y-1">
+          <p className="font-medium text-info">Atendimento online: o único serviço da clínica à distância é a musculação consciente.</p>
+          {soPresenciais.length > 0 && (
+            <>
+              <p className="text-ink">Pelos achados, também combinariam presencialmente (só para você avaliar um encaminhamento; não entra no plano nem no material do paciente):</p>
+              <ul className="list-disc list-inside text-xs text-ink space-y-0.5">
+                {soPresenciais.map((s) => (
+                  <li key={s.id}>
+                    <strong>{rotuloServico(s)}</strong>: {s.motivos.join("; ")}.
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
 
       {servicos.length === 0 ? (
         <p className="text-sm text-muted">Nenhum serviço sugerido ainda. Use &quot;Sugerir a partir dos resultados&quot;. O sistema só indica serviço quando há achado que o justifique (dor, testes, questionários); com poucos dados ele mostra apenas o ponto de partida, e a Dra. Nina lista o que falta coletar.</p>
@@ -301,6 +324,7 @@ function PainelServicos({
                     <p className={`text-sm font-medium text-ink ${status === "discordo" ? "line-through" : ""}`}>{NOME_SERVICO[s.servico]}</p>
                     <Selo tom={s.prioridade === "indicado" ? "ok" : "neutro"}>{ROTULO_PRIORIDADE_SERVICO[s.prioridade]}</Selo>
                     <Selo tom={TOM_STATUS[status]}>{ROTULO_STATUS[status]}</Selo>
+                    {!cabeNoAtendimento(s, paciente) && <Selo tom="atencao">Só presencial: fora do plano online</Selo>}
                     <Selo tom={inicioDoServico(s).quando === "agora" ? "ok" : "neutro"}>{inicioDoServico(s).quando === "agora" ? "Começar agora" : `Entra depois (${horizontes.find((h) => h.chave === inicioDoServico(s).horizonte)?.curto ?? "mais adiante"})`}</Selo>
                   </div>
                   <p className="text-xs text-muted">
@@ -437,7 +461,7 @@ export function AbaPlano({ paciente, onSalvo }: { paciente: PacienteRow; onSalvo
     const sugestao = sugerirPlano(perfil, paciente);
     const mesclado = mesclarSugestoes({ itens, encaminhamentos, servicos }, sugestao);
     const novos = mesclado.itens.length - itens.length + (mesclado.encaminhamentos.length - encaminhamentos.length) + (mesclado.servicos.length - servicos.length);
-    setEstrategia(mesclarEstrategia(estrategia, sugerirEstrategia(perfil, mesclado.itens, mesclado.servicos)));
+    setEstrategia(mesclarEstrategia(estrategia, sugerirEstrategia(perfil, mesclado.itens, servicosDoAtendimento(mesclado.servicos, paciente))));
     setItens(mesclado.itens);
     setEncaminhamentos(mesclado.encaminhamentos);
     setServicos(mesclado.servicos);
@@ -448,7 +472,7 @@ export function AbaPlano({ paciente, onSalvo }: { paciente: PacienteRow; onSalvo
   function concordarComPendentes() {
     setItens((prev) => prev.map((i) => (statusDe(i) === "sugerido" ? { ...i, status: "concordo" } : i)));
     setEncaminhamentos((prev) => prev.map((e) => (statusDe(e) === "sugerido" ? { ...e, status: "concordo" } : e)));
-    setServicos((prev) => prev.map((s) => (statusDe(s) === "sugerido" ? { ...s, status: "concordo" } : s)));
+    setServicos((prev) => prev.map((s) => (statusDe(s) === "sugerido" && cabeNoAtendimento(s, paciente) ? { ...s, status: "concordo" } : s)));
   }
 
   function abrirEdicao(i: ItemPlano) {
@@ -508,7 +532,8 @@ export function AbaPlano({ paciente, onSalvo }: { paciente: PacienteRow; onSalvo
   // Rascunho automático: o plano é gravado sozinho (preservando metas e pareceres).
   const estadoAuto = useAutoSalvar({ itens, encaminhamentos, servicos, estrategia }, (v) => mesclarNoPlano(supabase, paciente.id, (plano) => ({ ...plano, itens: v.itens, encaminhamentos: v.encaminhamentos, servicos: v.servicos, estrategia: v.estrategia, versao: 2 })));
 
-  const todos = [...itens, ...encaminhamentos, ...servicos];
+  const servicosValidos = servicosDoAtendimento(servicos, paciente);
+  const todos = [...itens, ...encaminhamentos, ...servicosValidos];
   const contagem = {
     revisar: todos.filter((x) => statusDe(x) === "sugerido").length,
     aprovados: todos.filter((x) => itemAprovado(x)).length,
@@ -525,7 +550,7 @@ export function AbaPlano({ paciente, onSalvo }: { paciente: PacienteRow; onSalvo
       linhas.push("", h.titulo.toUpperCase());
       doHorizonte.forEach((i) => linhas.push(`- [${ROTULO_CATEGORIA[i.categoria ?? "intervencao"]}] ${i.descricao}${i.indicador ? ` | Indicador: ${i.indicador}` : ""}`));
     }
-    const servAprov = servicos.filter(itemAprovado);
+    const servAprov = servicosValidos.filter(itemAprovado);
     if (servAprov.length > 0) {
       linhas.push("", "SERVIÇOS DA CLÍNICA");
       servAprov.forEach((s) => {
@@ -583,7 +608,7 @@ export function AbaPlano({ paciente, onSalvo }: { paciente: PacienteRow; onSalvo
       <PainelEstrategia
         estrategia={estrategia}
         atualizar={(patch) => setEstrategia((e) => (e ? { ...e, ...patch } : e))}
-        recalcular={() => setEstrategia(sugerirEstrategia(calcularPerfilIntegrado(paciente), itens, servicos))}
+        recalcular={() => setEstrategia(sugerirEstrategia(calcularPerfilIntegrado(paciente), itens, servicosValidos))}
       />
 
       <PainelServicos
@@ -593,6 +618,7 @@ export function AbaPlano({ paciente, onSalvo }: { paciente: PacienteRow; onSalvo
         atualizar={atualizarServico}
         remover={(id) => setServicos((prev) => prev.filter((s) => s.id !== id))}
         horizontes={horizontesVisiveis}
+        paciente={paciente}
       />
 
       {horizontesVisiveis.map((h) => {

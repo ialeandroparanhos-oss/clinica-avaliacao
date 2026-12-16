@@ -26,6 +26,7 @@ import { escoreTSK11, somaSemNulos } from "@/lib/anamnese/alerts";
 import { regioesEfetivas } from "@/lib/anamnese/dorPorRegiao";
 import { idadeEfetiva } from "@/lib/avaliacao/identificacao";
 import { liberacaoPara } from "@/lib/avaliacao/liberacaoTeste";
+import { atendimentoOnline } from "@/lib/avaliacao/avaliacoesFundamentais";
 import type { DomainKey, PerfilIntegrado } from "./perfil";
 import { gerarId, type Evidencia, type Horizonte, type StatusItem } from "./plano";
 import { triarSarcopeniaDinapenia } from "./sarcopenia";
@@ -125,6 +126,12 @@ export function rotuloServico(s: Pick<ServicoPlano, "servico" | "areas">): strin
   const areas = (s.areas ?? []).map((a) => a.nome.split(" (")[0].split(":")[0].toLowerCase());
   return areas.length > 0 ? `${base} (${areas.join("; ")})` : base;
 }
+
+// Atendimento online: à distância a clínica só oferece musculação (decisão do profissional, 16/12/2026).
+export const SERVICOS_ONLINE: ServicoId[] = ["musculacao"];
+export const cabeNoAtendimento = (s: { servico: ServicoId }, paciente: PacienteRow) => !atendimentoOnline(paciente) || SERVICOS_ONLINE.includes(s.servico);
+// O que vale no plano, nos relatórios e no material do paciente (o que foi salvo antes continua guardado na aba Plano).
+export const servicosDoAtendimento = <T extends { servico: ServicoId }>(servicos: T[], paciente: PacienteRow): T[] => servicos.filter((s) => cabeNoAtendimento(s, paciente));
 
 const PUBMED = (pmid: string) => `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`;
 
@@ -244,7 +251,17 @@ const ATUACAO_AREA: Record<string, { nome: string; atuacao: string; beneficio: s
 };
 
 export function sugerirServicos(perfil: PerfilIntegrado, paciente: PacienteRow): ServicoPlano[] {
+  return servicosDoAtendimento(sugerirTodosServicos(perfil, paciente), paciente);
+}
+
+// Só para o profissional, no atendimento online: o que os achados também pediriam presencialmente (para encaminhar).
+export function servicosSoPresenciais(perfil: PerfilIntegrado, paciente: PacienteRow): ServicoPlano[] {
+  return sugerirTodosServicos(perfil, paciente).filter((s) => !cabeNoAtendimento(s, paciente));
+}
+
+function sugerirTodosServicos(perfil: PerfilIntegrado, paciente: PacienteRow): ServicoPlano[] {
   const s: Sinais = extrairSinais(perfil, paciente);
+  const online = atendimentoOnline(paciente);
   const saida: ServicoPlano[] = [];
   const add = (
     servico: ServicoId,
@@ -422,6 +439,12 @@ export function sugerirServicos(perfil: PerfilIntegrado, paciente: PacienteRow):
   }
 
   // 3) Musculação (treino de força supervisionado). O sistema indica o serviço; o profissional define o treino.
+  // No atendimento online não há fisioterapia da clínica: com dor forte ou inflamação, a avaliação presencial vem antes.
+  const etapasOnlineAposAvaliacao: EtapaServico[] = [
+    { horizonte: "30", texto: "Antes do treino online: avaliação presencial com fisioterapeuta ou médico, porque a clínica não oferece fisioterapia à distância; a musculação ainda não começa.", semInicio: true },
+    { horizonte: "90", texto: prefixo("Iniciar a musculação consciente online depois da avaliação presencial e com a dor sob controle; o profissional define o treino.") },
+    { horizonte: "365", texto: "Manter o treino de força com acompanhamento e reavaliar a força a cada 90 dias." },
+  ];
   const motMusc: string[] = [];
   const forca = s.dom("forca")?.classificacao;
   if (forca === "prioridade" || forca === "atencao") motMusc.push("força abaixo da referência nos testes");
@@ -437,18 +460,22 @@ export function sugerirServicos(perfil: PerfilIntegrado, paciente: PacienteRow):
     if (motMusc.length === 0) motMusc.push("base de todo plano: força em 2 ou mais dias por semana (OMS)");
     const indicado = iniciaPorMusculacao || forca === "prioridade" || forca === "atencao" || (s.sarcopenia.classificacao !== "sem_sinais" && s.sarcopenia.classificacao !== "dados_insuficientes");
     const momentoMusc = iniciaPorMusculacao
-      ? "Como já treina e a dor é recente (aguda) e não é forte, o treino pode continuar desde já, ajustado pelo profissional e com proteção das articulações; se a dor persistir ou piorar, a fisioterapia (opcional) entra."
+      ? `Como já treina e a dor é recente (aguda) e não é forte, o treino pode continuar desde já${online ? ", online" : ""}, ajustado pelo profissional e com proteção das articulações; se a dor persistir ou piorar, ${online ? "é preciso avaliação presencial com fisioterapeuta" : "a fisioterapia (opcional) entra"}.`
       : faseInicial
-        ? "A musculação consciente entra depois porque, no início, o fortalecimento acontece dentro da fisioterapia (dor forte ou persistente, ou inflamação a controlar); ela começa quando o fisioterapeuta liberar e a dor estiver sob controle."
+        ? online
+          ? "A dor forte ou persistente, ou a inflamação, pede avaliação presencial com fisioterapeuta ou médico antes do treino online (a clínica não oferece fisioterapia à distância); a musculação consciente começa depois, com a dor sob controle."
+          : "A musculação consciente entra depois porque, no início, o fortalecimento acontece dentro da fisioterapia (dor forte ou persistente, ou inflamação a controlar); ela começa quando o fisioterapeuta liberar e a dor estiver sob controle."
         : undefined;
-    const etapas: EtapaServico[] = faseInicial
+    const etapas: EtapaServico[] = faseInicial && online
+      ? etapasOnlineAposAvaliacao
+      : faseInicial
       ? [
           { horizonte: "30", texto: "Neste início, o fortalecimento acontece dentro da fisioterapia (exercícios terapêuticos); a musculação ainda não.", semInicio: true },
           { horizonte: "90", texto: prefixo("Iniciar a musculação supervisionada, com a liberação do fisioterapeuta e a dor sob controle; o profissional define o treino.") },
           { horizonte: "365", texto: "Manter o treino de força com acompanhamento e reavaliar a força a cada 90 dias." },
         ]
       : [
-          { horizonte: "30", texto: prefixo(iniciaPorMusculacao ? "Continuar a musculação consciente já, com os exercícios ajustados pelo profissional à dor e com proteção das articulações; reavaliar a dor em 30 dias." : "Iniciar a musculação supervisionada; o profissional define o treino, as cargas e a progressão.") },
+          { horizonte: "30", texto: prefixo(iniciaPorMusculacao ? `Continuar a musculação consciente já${online ? ", online" : ""}, com os exercícios ajustados pelo profissional à dor e com proteção das articulações; reavaliar a dor em 30 dias.` : online ? "Iniciar a musculação consciente online, com acompanhamento à distância; o profissional define o treino, as cargas e a progressão conforme o espaço e o material que a pessoa tem." : "Iniciar a musculação supervisionada; o profissional define o treino, as cargas e a progressão.") },
           { horizonte: "60", texto: "Reavaliar o treino com o profissional conforme a técnica e a resposta." },
           { horizonte: "90", texto: "Reavaliar a força e renovar o treino." },
           { horizonte: "365", texto: "Manter o treino de força com acompanhamento." },
@@ -464,7 +491,7 @@ export function sugerirServicos(perfil: PerfilIntegrado, paciente: PacienteRow):
           "A OMS recomenda atividade de fortalecimento dos grandes grupos musculares em 2 ou mais dias por semana. Em pessoas com 60 anos ou mais, exercício com ou sem supervisão foi seguro; a supervisão pôde somar um ganho extra, principalmente na força do joelho (34 ensaios)." +
           (humorAlterado ? " Em pessoas com depressão, o treino de força foi uma das modalidades com efeito moderado sobre os sintomas depressivos (revisão com 218 estudos), mas a confiança nesse resultado é baixa ou muito baixa." : ""),
         certeza: "Diretriz (OMS 2020); meta-análise de ensaios (supervisão).",
-        ressalva: "A vantagem da supervisão vem de estudo em maiores de 60 anos e é pequena e não robusta em todos os desfechos." + (humorAlterado ? " O dado sobre depressão é de pessoas com diagnóstico de depressão; aqui há só uma triagem, e o treino é apoio, não tratamento." : ""),
+        ressalva: "A vantagem da supervisão vem de estudo em maiores de 60 anos e é pequena e não robusta em todos os desfechos." + (humorAlterado ? " O dado sobre depressão é de pessoas com diagnóstico de depressão; aqui há só uma triagem, e o treino é apoio, não tratamento." : "") + (online ? " Atendimento online: o sistema não tem referência conferida específica para musculação à distância." : ""),
         referencias: humorAlterado ? [REF.OMS_2020, REF.GOMEZ_2024, REF.NOETEL_2024] : [REF.OMS_2020, REF.GOMEZ_2024],
       },
       ressalva: avisoMedico,
@@ -610,10 +637,12 @@ export function sugerirServicos(perfil: PerfilIntegrado, paciente: PacienteRow):
         "musculacao",
         "opcional",
         ["ponto de partida do plano provisório: a base de todo plano é a força em 2 ou mais dias por semana (OMS); ainda há poucos dados para indicar com mais precisão"],
-        [
-          { horizonte: "30", texto: prefixo("Iniciar a musculação consciente supervisionada como ponto de partida; o profissional define o treino, as cargas e a progressão.") },
-          { horizonte: "90", texto: "Reavaliar a força e renovar o treino; rever os serviços quando a avaliação estiver completa." },
-        ],
+        faseInicial && online
+          ? etapasOnlineAposAvaliacao
+          : [
+              { horizonte: "30", texto: prefixo(`Iniciar a musculação consciente ${online ? "online, com acompanhamento à distância," : "supervisionada"} como ponto de partida; o profissional define o treino, as cargas e a progressão.`) },
+              { horizonte: "90", texto: "Reavaliar a força e renovar o treino; rever os serviços quando a avaliação estiver completa." },
+            ],
         {
           evidencia: {
             resumo: "A OMS recomenda atividade de fortalecimento dos grandes grupos musculares em 2 ou mais dias por semana para todos os adultos.",

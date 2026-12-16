@@ -331,3 +331,5 @@ As respostas da anamnese agora também dizem **o que medir** em cada setor: quad
 
 ### Atendimento presencial ou online (16/12/2026)
 O próprio paciente marca na anamnese, no capítulo "O que te trouxe até aqui", se o atendimento será **presencial, na clínica** ou **online, à distância**. A resposta aparece: no topo da ficha (etiqueta), no quadro "Para o treino", na aba Anamnese, no relatório e, no painel inicial, ao lado do nome, com o filtro **Todos / Presencial / Online**. Fichas antigas ficam sem resposta (aparecem só em Todos) e o quadro "Perguntar agora" lembra de perguntar. No online, as avaliações fundamentais dizem como fazer cada uma à distância ou separam as que ficam "só no encontro presencial" (ver documento 00). Campo `motivo.atendimento`.
+
+No mesmo dia (16/12/2026): a opção na anamnese passou a dizer **"Online, à distância (só musculação)"**, e as 20 fichas anteriores à pergunta foram marcadas como **presencial** (orientação do profissional).

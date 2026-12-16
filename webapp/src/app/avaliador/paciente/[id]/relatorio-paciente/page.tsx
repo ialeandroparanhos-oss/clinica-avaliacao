@@ -89,7 +89,7 @@ export default function RelatorioPaciente() {
   const fases = [...HORIZONTES, ...((plano?.itens ?? []).some((i) => i.horizonte === "180" && itemAprovado(i)) ? [HORIZONTE_LEGADO] : [])];
 
   const alvoMassaMagra = alvoMassaMagraParaPaciente(paciente.fisica, idadeEfetiva(paciente), sexoEfetivo(paciente));
-  const servicosPaciente = servicosParaPaciente(plano);
+  const servicosPaciente = servicosParaPaciente(paciente);
   const indicadoresComDados = INDICADORES.filter((ind) => INDICADORES_PACIENTE.includes(ind.chave))
     .map((ind) => ({ ind, serie: extrairSerie(historico, ind) }))
     .filter((x) => x.serie.length > 0);

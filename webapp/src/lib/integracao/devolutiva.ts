@@ -7,11 +7,12 @@
 // sem medo e sem culpa. Nunca mostra pontuação, corte ou termo clínico: isso fica
 // no relatório técnico.
 
-import type { Anamnese } from "@/lib/anamnese/types";
+import type { Anamnese, PacienteRow } from "@/lib/anamnese/types";
 import { conectarObjetivo } from "./objetivo";
 import type { Classificacao, DomainKey, DomainResult, PerfilIntegrado } from "./perfil";
 import { itemAprovado, type Horizonte, type ItemPlano, type Plano } from "./plano";
-import { NOME_SERVICO, TEXTO_SERVICO_PACIENTE, type ServicoId } from "./servicos";
+import { NOME_SERVICO, TEXTO_SERVICO_PACIENTE, servicosDoAtendimento, type ServicoId } from "./servicos";
+import { atendimentoOnline } from "@/lib/avaliacao/avaliacoesFundamentais";
 import { analisarComposicao, limitesMassaMagraPct } from "@/lib/avaliacao/composicaoCorporal";
 import type { SexoComp } from "@/lib/avaliacao/composicaoCorporal";
 
@@ -204,16 +205,18 @@ const QUANDO_PACIENTE: Record<Horizonte, string> = {
   "365": "ao longo do ano",
 };
 
-export function servicosParaPaciente(plano: Pick<Plano, "servicos"> | undefined): ServicoParaPaciente[] {
+export function servicosParaPaciente(paciente: PacienteRow): ServicoParaPaciente[] {
+  const plano = paciente.plano as Plano | undefined;
+  const online = atendimentoOnline(paciente);
   const ordem: Horizonte[] = ["30", "60", "90", "180", "365"];
-  return (plano?.servicos ?? [])
+  return servicosDoAtendimento(plano?.servicos ?? [], paciente)
     .filter(itemAprovado)
     .map((s) => {
       const primeira = [...s.etapas].filter((e) => e.texto.trim() !== "" && !e.semInicio).sort((a, b) => ordem.indexOf(a.horizonte) - ordem.indexOf(b.horizonte))[0];
       return {
         servico: s.servico,
         nome: NOME_SERVICO[s.servico].split(" (")[0],
-        para: TEXTO_SERVICO_PACIENTE[s.servico],
+        para: online ? `${TEXTO_SERVICO_PACIENTE[s.servico]}, à distância` : TEXTO_SERVICO_PACIENTE[s.servico],
         quando: primeira ? QUANDO_PACIENTE[primeira.horizonte] : "quando combinarmos",
         opcional: s.prioridade === "opcional",
       };

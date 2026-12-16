@@ -80,4 +80,25 @@ const R = load(root + "/lib/anamnese/resumoTreino.ts");
 const pergunta = "O atendimento ser\u00e1 presencial ou online?";
 ok(R.montarResumoTreino({ ...base, anamnese: { motivo: {} } }).perguntar.includes(pergunta), "sem resposta: perguntar agora");
 ok(!R.montarResumoTreino(idosaOnline).perguntar.includes(pergunta), "respondido: nao pergunta");
+// Servicos no atendimento online: a clinica so oferece musculacao a distancia.
+const S = load(root + "/lib/integracao/servicos.ts");
+const D = load(root + "/lib/integracao/devolutiva.ts");
+const P = load(root + "/lib/integracao/perfil.ts");
+const pac = (atendimento, extra) => ({ ...base, anamnese: { motivo: { atendimento }, dor: { tem_dor: true, por_regiao: { "Joelho direito": { intensidade: 8, duracao: "Mais de 1 ano" } } }, atividade_fisica: { pratica_atual: false }, estilo_vida: { estresse_percebido: 9 } }, ...extra });
+const sug = (p) => S.sugerirServicos(P.calcularPerfilIntegrado(p), p);
+const presencial = sug(pac("presencial"));
+const online = sug(pac("online"));
+ok(presencial.some((x) => x.servico === "fisioterapia") && presencial.some((x) => x.servico === "psicologia"), "presencial: fisioterapia e psicologia continuam");
+ok(online.length === 1 && online[0].servico === "musculacao", "online: so musculacao");
+const txt = JSON.stringify(online[0].etapas) + online[0].momento;
+ok(!/dentro da fisioterapia|fisioterapeuta liberar/.test(txt) && /online/.test(txt) && /avalia..o presencial/.test(txt), "online com dor forte: avaliacao presencial antes");
+ok(online[0].etapas[0].semInicio === true, "online com dor forte: nao comeca agora");
+const fora = S.servicosSoPresenciais(P.calcularPerfilIntegrado(pac("online")), pac("online")).map((x) => x.servico);
+ok(fora.includes("fisioterapia") && fora.includes("psicologia") && !fora.includes("musculacao"), "online: aviso ao profissional lista o que e presencial");
+ok(S.servicosSoPresenciais(P.calcularPerfilIntegrado(pac("presencial")), pac("presencial")).length === 0, "presencial: sem aviso");
+const salvo = { servicos: presencial.map((x) => ({ ...x, status: "concordo" })) };
+const paraOnline = D.servicosParaPaciente(pac("online", { plano: salvo }));
+ok(paraOnline.length === 1 && paraOnline[0].servico === "musculacao" && /dist/.test(paraOnline[0].para), "material do paciente online: so musculacao a distancia");
+ok(D.servicosParaPaciente(pac("presencial", { plano: salvo })).length === presencial.length, "material do presencial: todos os aprovados");
+
 console.log(falhas === 0 ? "TUDO OK" : "FALHAS: " + falhas);

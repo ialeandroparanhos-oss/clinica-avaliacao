@@ -380,7 +380,7 @@ export default function PacientePage() {
                   columns={2}
                   options={[
                     { value: "presencial", label: "Presencial, na clínica" },
-                    { value: "online", label: "Online, à distância" },
+                    { value: "online", label: "Online, à distância (só musculação)" },
                   ]}
                   value={anamnese.motivo.atendimento}
                   onChange={(v) => set("motivo", { atendimento: v })}
