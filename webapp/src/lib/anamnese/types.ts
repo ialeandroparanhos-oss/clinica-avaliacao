@@ -19,8 +19,6 @@ export type Anamnese = {
     atividades_diarias: string;
   };
   motivo: {
-    // Como a pessoa vai ser atendida, escolhido por ela na anamnese: muda o que dá para avaliar.
-    atendimento: "" | "presencial" | "online";
     motivo_procura: string;
     queixa_principal: string;
     atividades_perdidas: string;

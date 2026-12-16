@@ -72,7 +72,7 @@ export function mensagemPaciente(paciente: PacienteRow): string {
   }
   const fase30 = fases.find((f) => f.horizonte === "30");
   linhas.push("", `📅 ${TEXTO_FASE["30"].titulo}: ${fase30 ? `foco em ${listar(fase30.nomes.map((n) => n.toLowerCase()))}.` : TEXTO_FASE["30"].texto}`);
-  const servicos = servicosParaPaciente(paciente);
+  const servicos = servicosParaPaciente(paciente.plano as Plano | undefined);
   if (servicos.length > 0) {
     linhas.push("", `🤝 Serviços que podem ajudar: ${listar(servicos.map((s) => `${s.nome.toLowerCase()}${s.opcional ? " (se você quiser)" : ""}`))}.`);
   }

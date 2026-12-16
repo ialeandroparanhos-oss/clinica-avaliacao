@@ -65,40 +65,4 @@ ok(tem(l, "fisica.composicao", "fundamental") && tem(l, "fisica.circ_membros", "
 // 8) sono ruim
 l = ids({ ...base, anamnese: { sono: { qualidade_percebida: 1 } } });
 ok(tem(l, "anamnese.mod_sono", "fundamental"), "sono ruim: modulo sono");
-// 9) atendimento online: o que da para fazer a distancia e o que fica para o presencial
-const idosaOnline = { ...base, data_nascimento: "1950-01-01", anamnese: { motivo: { atendimento: "online", objetivos: "emagrecer" }, historico_saude: { quedas_12m: true }, atividade_fisica: { pratica_atual: false } } };
-l = ids(idosaOnline);
-const um = (id) => l.find((i) => i.id === id);
-ok(um("funcional.tug").comoOnline && !um("funcional.tug").soPresencial && um("funcional.tug").fontes.some((f) => f.pmid === "34956637"), "online: TUG por video, com fonte");
-ok(um("funcional.sentar_levantar").fontes.some((f) => f.pmid === "35742358"), "online: sentar e levantar cita Espin");
-for (const id of ["funcional.dinamometria", "funcional.tc6", "fisica.composicao"]) ok(um(id).soPresencial && um(id).comoOnline === null, "online: so presencial " + id);
-ok(!F.pendentesFundamentais(l).some((i) => i.soPresencial), "online: so presencial nao conta como pendencia");
-ok(um("cardio.evitar_maximo").soPresencial === false, "online: aviso continua aparecendo");
-const lp = ids({ ...idosaOnline, anamnese: { ...idosaOnline.anamnese, motivo: { atendimento: "presencial" } } });
-ok(lp.every((i) => !i.soPresencial && i.comoOnline === null), "presencial: nada muda");
-const R = load(root + "/lib/anamnese/resumoTreino.ts");
-const pergunta = "O atendimento ser\u00e1 presencial ou online?";
-ok(R.montarResumoTreino({ ...base, anamnese: { motivo: {} } }).perguntar.includes(pergunta), "sem resposta: perguntar agora");
-ok(!R.montarResumoTreino(idosaOnline).perguntar.includes(pergunta), "respondido: nao pergunta");
-// Servicos no atendimento online: a clinica so oferece musculacao a distancia.
-const S = load(root + "/lib/integracao/servicos.ts");
-const D = load(root + "/lib/integracao/devolutiva.ts");
-const P = load(root + "/lib/integracao/perfil.ts");
-const pac = (atendimento, extra) => ({ ...base, anamnese: { motivo: { atendimento }, dor: { tem_dor: true, por_regiao: { "Joelho direito": { intensidade: 8, duracao: "Mais de 1 ano" } } }, atividade_fisica: { pratica_atual: false }, estilo_vida: { estresse_percebido: 9 } }, ...extra });
-const sug = (p) => S.sugerirServicos(P.calcularPerfilIntegrado(p), p);
-const presencial = sug(pac("presencial"));
-const online = sug(pac("online"));
-ok(presencial.some((x) => x.servico === "fisioterapia") && presencial.some((x) => x.servico === "psicologia"), "presencial: fisioterapia e psicologia continuam");
-ok(online.length === 1 && online[0].servico === "musculacao", "online: so musculacao");
-const txt = JSON.stringify(online[0].etapas) + online[0].momento;
-ok(!/dentro da fisioterapia|fisioterapeuta liberar/.test(txt) && /online/.test(txt) && /avalia..o presencial/.test(txt), "online com dor forte: avaliacao presencial antes");
-ok(online[0].etapas[0].semInicio === true, "online com dor forte: nao comeca agora");
-const fora = S.servicosSoPresenciais(P.calcularPerfilIntegrado(pac("online")), pac("online")).map((x) => x.servico);
-ok(fora.includes("fisioterapia") && fora.includes("psicologia") && !fora.includes("musculacao"), "online: aviso ao profissional lista o que e presencial");
-ok(S.servicosSoPresenciais(P.calcularPerfilIntegrado(pac("presencial")), pac("presencial")).length === 0, "presencial: sem aviso");
-const salvo = { servicos: presencial.map((x) => ({ ...x, status: "concordo" })) };
-const paraOnline = D.servicosParaPaciente(pac("online", { plano: salvo }));
-ok(paraOnline.length === 1 && paraOnline[0].servico === "musculacao" && /dist/.test(paraOnline[0].para), "material do paciente online: so musculacao a distancia");
-ok(D.servicosParaPaciente(pac("presencial", { plano: salvo })).length === presencial.length, "material do presencial: todos os aprovados");
-
 console.log(falhas === 0 ? "TUDO OK" : "FALHAS: " + falhas);

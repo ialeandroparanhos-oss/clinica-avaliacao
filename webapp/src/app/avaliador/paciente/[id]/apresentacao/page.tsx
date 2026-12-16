@@ -21,7 +21,7 @@ import { INDICADORES, extrairSerie, type LinhaHistorico } from "@/lib/integracao
 import { COMBINADOS, FONTE_PORQUE, PORQUE_VALE_A_PENA, servicosParaPaciente, ROTULO_SITUACAO, TEXTO_DOMINIO, fasesDoPlano, frentesPrioritarias, nomeFrenteDoItem, objetivoDoPaciente, primeiroNome } from "@/lib/integracao/devolutiva";
 import { ASSINATURA_PROFISSIONAL } from "@/lib/marca";
 import { resultadosParaApresentacao } from "@/lib/integracao/resultadosApresentacao";
-import { NOME_SERVICO, servicosDoAtendimento } from "@/lib/integracao/servicos";
+import { NOME_SERVICO } from "@/lib/integracao/servicos";
 import { SerieChart } from "@/components/SerieChart";
 
 const LARGURA = 1280;
@@ -262,7 +262,7 @@ export default function Apresentacao() {
       ),
     });
 
-    const servicos = servicosParaPaciente(paciente);
+    const servicos = servicosParaPaciente(plano);
     if (servicos.length > 0) {
       lista.push({
         id: "servicos",
@@ -432,7 +432,7 @@ export default function Apresentacao() {
     // ---------------------------------------------------------------- plano de intervenção detalhado, por fase
     {
       const aprovados = (plano?.itens ?? []).filter(itemAprovado);
-      const servAprov = servicosDoAtendimento(plano?.servicos ?? [], paciente).filter(itemAprovado);
+      const servAprov = (plano?.servicos ?? []).filter(itemAprovado);
       const ROTULO_TAG: Record<string, string> = { seguranca: "Segurança", intervencao: "Intervenção", orientacao: "Orientação", reavaliacao: "Reavaliação", encaminhamento: "Encaminhamento", servico: "Serviço" };
       const ORDEM_TAG = ["seguranca", "intervencao", "servico", "orientacao", "reavaliacao"];
       const resumo = (txt: string) => {

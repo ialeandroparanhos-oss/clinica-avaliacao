@@ -16,7 +16,6 @@ import { calcularPerfilIntegrado, textoDominiosSemDado } from "@/lib/integracao/
 import { detectarDiscrepancias } from "@/lib/integracao/discrepancias";
 import { triarSarcopeniaDinapenia } from "@/lib/integracao/sarcopenia";
 import { itemAprovado, type Plano } from "@/lib/integracao/plano";
-import { servicosDoAtendimento } from "@/lib/integracao/servicos";
 import { analisarComposicao, compararMetodosGordura, conferirBioimpedancia, textoAlertaBioimpedancia } from "@/lib/avaliacao/composicaoCorporal";
 import { idadeEfetiva, sexoEfetivo } from "@/lib/avaliacao/identificacao";
 import { liberacaoPara } from "@/lib/avaliacao/liberacaoTeste";
@@ -129,7 +128,7 @@ export function supervisionar(paciente: PacienteRow): ResultadoSupervisao {
   }
   for (const d of detectarDiscrepancias(paciente)) add("atencao", "Discrepância", `${d.titulo}: ${d.descricao}`);
 
-  const revisar = [...(plano?.itens ?? []), ...(plano?.encaminhamentos ?? []), ...servicosDoAtendimento(plano?.servicos ?? [], paciente)].filter((i: { status?: string }) => (i.status ?? "concordo") === "sugerido").length;
+  const revisar = [...(plano?.itens ?? []), ...(plano?.encaminhamentos ?? []), ...(plano?.servicos ?? [])].filter((i: { status?: string }) => (i.status ?? "concordo") === "sugerido").length;
   if (revisar > 0) add("atencao", "Plano", `${revisar} item(ns) do plano ainda a revisar: só o que você aprovar vai para o relatório e para o paciente.`);
 
   // ---------------------------------------------------------------- 3) pareceres

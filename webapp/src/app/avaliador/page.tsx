@@ -20,16 +20,7 @@ type LinhaPaciente = {
   postural_em?: string | null;
   funcional_em?: string | null;
   cardio_em?: string | null;
-  // Escolhido pelo paciente na anamnese: presencial ou online.
-  atendimento?: string | null;
 };
-
-type FiltroAtendimento = "todos" | "presencial" | "online";
-const FILTROS: [FiltroAtendimento, string][] = [
-  ["todos", "Todos"],
-  ["presencial", "Presencial"],
-  ["online", "Online"],
-];
 
 const TOM_SITUACAO: Record<SituacaoAvaliacao["tom"], string> = {
   neutro: "bg-border text-muted",
@@ -58,7 +49,6 @@ export default function DashboardAvaliador() {
   const supabase = useMemo(() => createClient(), []);
   const [pacientes, setPacientes] = useState<LinhaPaciente[]>([]);
   const [busca, setBusca] = useState("");
-  const [atendimento, setAtendimento] = useState<FiltroAtendimento>("todos");
   const [loading, setLoading] = useState(true);
   const [excluindoId, setExcluindoId] = useState<string | null>(null);
 
@@ -72,7 +62,7 @@ export default function DashboardAvaliador() {
     // falhar, volta para a consulta simples e a lista continua funcionando (só sem a coluna Avaliação).
     let { data, error } = await supabase
       .from("pacientes")
-      .select("id, nome, data_nascimento, anamnese_status, alertas, atualizado_em, fisica_em:fisica->>atualizado_em, postural_em:postural->>atualizado_em, funcional_em:funcional->>atualizado_em, cardio_em:cardio->>atualizado_em, atendimento:anamnese->motivo->>atendimento")
+      .select("id, nome, data_nascimento, anamnese_status, alertas, atualizado_em, fisica_em:fisica->>atualizado_em, postural_em:postural->>atualizado_em, funcional_em:funcional->>atualizado_em, cardio_em:cardio->>atualizado_em")
       .order("atualizado_em", { ascending: false })
       .limit(500);
     if (error) {
@@ -106,9 +96,7 @@ export default function DashboardAvaliador() {
     }
   }
 
-  const filtrados = pacientes.filter((p) => p.nome.toLowerCase().includes(busca.toLowerCase()) && (atendimento === "todos" || p.atendimento === atendimento));
-  const contar = (f: FiltroAtendimento) => (f === "todos" ? pacientes.length : pacientes.filter((p) => p.atendimento === f).length);
-  const semResposta = pacientes.filter((p) => !p.atendimento).length;
+  const filtrados = pacientes.filter((p) => p.nome.toLowerCase().includes(busca.toLowerCase()));
 
   return (
     <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
@@ -132,30 +120,8 @@ export default function DashboardAvaliador() {
 
       <EnviarAnamnese />
 
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-muted">Atendimento:</span>
-        {FILTROS.map(([chave, rotulo]) => (
-          <button
-            key={chave}
-            type="button"
-            onClick={() => setAtendimento(chave)}
-            aria-pressed={atendimento === chave}
-            className={`rounded-full border px-3 py-1 text-sm font-medium transition ${
-              atendimento === chave ? "border-accent bg-accent text-white" : "border-border bg-surface text-ink hover:border-accent/50"
-            }`}
-          >
-            {rotulo} ({contar(chave)})
-          </button>
-        ))}
-        {semResposta > 0 && atendimento !== "todos" && <span className="text-xs text-muted">{semResposta} sem resposta aparecem só em Todos.</span>}
-      </div>
-
       {loading ? (
         <p className="text-muted text-sm">Carregando...</p>
-      ) : filtrados.length === 0 && pacientes.length > 0 ? (
-        <div className="rounded-2xl border border-dashed border-border p-10 text-center text-muted text-sm">
-          Nenhum paciente com este filtro ou busca.
-        </div>
       ) : filtrados.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border p-10 text-center text-muted text-sm">
           Nenhum paciente encontrado. Assim que um paciente se identificar e começar a anamnese
@@ -188,11 +154,6 @@ export default function DashboardAvaliador() {
                       <Link href={`/avaliador/paciente/${p.id}`} className="font-medium text-ink hover:text-accent">
                         {p.nome}
                       </Link>
-                      {p.atendimento && (
-                        <span className={`ml-2 inline-block rounded-full border px-2 py-0.5 text-[11px] font-medium ${p.atendimento === "online" ? "border-info/40 bg-info-soft text-info" : "border-border bg-bg text-muted"}`}>
-                          {p.atendimento === "online" ? "online" : "presencial"}
-                        </span>
-                      )}
                     </td>
                     <td className="px-4 py-3 text-muted tabular-nums">{idade(p.data_nascimento)}</td>
                     <td className="px-4 py-3">

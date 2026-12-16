@@ -11,7 +11,7 @@ const CHAVE = "abertura_vista";
 
 const PASSOS = [
   { n: "1", titulo: "Conte a sua história", texto: "Um questionário sobre saúde, dores, rotina e objetivos." },
-  { n: "2", titulo: "Avaliação presencial ou online", texto: "Medidas, postura, testes de força, equilíbrio e condicionamento, conforme o seu atendimento." },
+  { n: "2", titulo: "Avaliação presencial", texto: "Medidas, postura, testes de força, equilíbrio e condicionamento." },
   { n: "3", titulo: "Seu plano de cuidado", texto: "Resultados em linguagem simples e um caminho para os próximos meses." },
 ];
 

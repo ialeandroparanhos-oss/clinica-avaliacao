@@ -14,13 +14,6 @@
 //    atividade atual, sinais/sintomas ou doença conhecida e intensidade pretendida).
 // As demais regras (dor por região, objetivo, pressão alta e testes até a falha) são critério prático e aparecem
 // assim marcadas.
-//
-// Atendimento online (escolhido pelo paciente na anamnese): cada avaliação diz como fazer à distância, ou fica como
-// "só no encontro presencial" e não conta como pendência. Referências conferidas no PubMed (16/12/2026):
-//  - Zischke C et al. J Glob Health 2021;11:04072, PMID 34956637 (revisão sistemática: avaliações por
-//    telessaúde ao vivo, entre elas TUG e tempo em apoio, válidas/confiáveis em populações limitadas).
-//  - Espin A et al. Int J Environ Res Public Health 2022;19:7109, PMID 35742358 (sentar e levantar 5 vezes por
-//    videochamada confiável em adultos saudáveis de 18 a 65 anos).
 
 import type { PacienteRow } from "@/lib/anamnese/types";
 import { mesclarComPadrao } from "@/lib/anamnese/defaults";
@@ -42,8 +35,6 @@ export type ItemAvaliacao = {
   motivos: string[];
   feito: boolean;
   fontes: Fonte[];
-  comoOnline: string | null; // atendimento online: como fazer à distância
-  soPresencial: boolean; // atendimento online: não dá para fazer à distância
 };
 
 export const ROTULO_SETOR: Record<SetorFundamental, string> = {
@@ -58,33 +49,6 @@ const EWGSOP2: Fonte = { curta: "EWGSOP2 2019", pmid: "30312372" };
 const QUEDAS: Fonte = { curta: "Diretriz mundial de quedas 2022", pmid: "36178003" };
 const ACSM: Fonte = { curta: "ACSM 2015", pmid: "26473759" };
 const PRATICO: Fonte = { curta: "critério prático" };
-const ZISCHKE: Fonte = { curta: "revisão sobre testes por vídeo, Zischke 2021", pmid: "34956637" };
-const ESPIN: Fonte = { curta: "sentar e levantar por vídeo, Espin 2022", pmid: "35742358" };
-
-// Atendimento online: como fazer cada avaliação à distância. O que não está aqui só no presencial.
-const ONLINE: Record<string, { como: string; fonte?: Fonte }> = {
-  "fisica.base": { como: "a pessoa se pesa e mede a cintura com fita, com a sua orientação" },
-  "fisica.pa": { como: "só com aparelho de pressão em casa: leitura sentada, após 5 minutos de repouso" },
-  "fisica.circ_membros": { como: "fita métrica em casa, por vídeo (menos preciso que no presencial)" },
-  "fisica.panturrilha": { como: "fita métrica em casa, por vídeo" },
-  "postural.fotos": { como: "a pessoa envia as fotos e você anexa na aba Postural" },
-  "postural.flexao_tronco": { como: "por vídeo, de lado" },
-  "funcional.tug": { como: "por vídeo: cadeira firme, 3 m marcados e alguém por perto", fonte: ZISCHKE },
-  "funcional.unipodal": { como: "por vídeo, com apoio ao alcance e alguém por perto", fonte: ZISCHKE },
-  "funcional.sentar_levantar": { como: "por vídeo, com a cadeira encostada na parede", fonte: ESPIN },
-  "funcional.marcha": { como: "por vídeo, com a distância medida e marcada no chão" },
-  "funcional.agachamento": { como: "por vídeo, de frente e de lado" },
-  "funcional.mob_tornozelo": { como: "por vídeo: avanço na parede, medido com fita em cm" },
-  "funcional.sentar_alcancar": { como: "por vídeo, com fita métrica" },
-  "anamnese.mod_dor": { como: "envie o link do módulo" },
-  "anamnese.mod_sono": { como: "envie o link do módulo" },
-  "anamnese.mod_bem_estar": { como: "envie o link do módulo" },
-  "anamnese.mod_capacidade": { como: "envie o link do módulo" },
-};
-
-export function atendimentoOnline(paciente: PacienteRow): boolean {
-  return paciente.anamnese?.motivo?.atendimento === "online";
-}
 
 const FORTE = 7; // dor 7 ou mais (0 a 10)
 
@@ -337,28 +301,16 @@ export function avaliacoesFundamentais(paciente: PacienteRow): ItemAvaliacao[] {
   }
   if (L.itens.has("funcional.evitar_falha")) L.itens.delete("funcional.falha");
 
-  const online = atendimentoOnline(paciente);
   const ordemSetor: SetorFundamental[] = ["anamnese", "fisica", "postural", "funcional", "cardio"];
   const ordemPrio: PrioridadeAvaliacao[] = ["fundamental", "recomendado", "evitar"];
   return Array.from(L.itens.entries())
     .map(([id, v]) => {
       const def = CATALOGO[id];
-      const distancia = online && v.prioridade !== "evitar" ? ONLINE[id] : undefined;
-      return {
-        id,
-        setor: def.setor,
-        titulo: def.titulo,
-        prioridade: v.prioridade,
-        motivos: v.motivos,
-        fontes: distancia?.fonte ? [...v.fontes, distancia.fonte] : v.fontes,
-        feito: v.prioridade === "evitar" ? false : def.feito(paciente),
-        comoOnline: distancia?.como ?? null,
-        soPresencial: online && v.prioridade !== "evitar" && !distancia,
-      };
+      return { id, setor: def.setor, titulo: def.titulo, prioridade: v.prioridade, motivos: v.motivos, fontes: v.fontes, feito: v.prioridade === "evitar" ? false : def.feito(paciente) };
     })
     .sort((x, y) => ordemPrio.indexOf(x.prioridade) - ordemPrio.indexOf(y.prioridade) || ordemSetor.indexOf(x.setor) - ordemSetor.indexOf(y.setor));
 }
 
 export function pendentesFundamentais(itens: ItemAvaliacao[]): ItemAvaliacao[] {
-  return itens.filter((i) => i.prioridade === "fundamental" && !i.feito && !i.soPresencial);
+  return itens.filter((i) => i.prioridade === "fundamental" && !i.feito);
 }

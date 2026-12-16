@@ -349,7 +349,6 @@ function blocoAnamnese(p: PacienteRow, estilo: EstiloParecer): string[] {
   const queixa = a.motivo.queixa_principal || a.motivo.motivo_procura;
   const objetivo = a.motivo.objetivos;
   const dificuldades = a.motivo.dificuldades?.length ? a.motivo.dificuldades.join(", ") : "";
-  if (a.motivo.atendimento === "online") linhas.push("- Atendimento online: parte das medidas e testes só dá para fazer no presencial.");
 
   if (estilo === "sucinto") {
     if (queixa) linhas.push(`- Queixa: ${queixa}`);

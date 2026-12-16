@@ -339,7 +339,3 @@ Duas correções feitas nesta conferência estão marcadas nos itens "Agente 4" 
 ## ATUALIZAÇÃO 26/11/2026 — FONTES DAS AVALIAÇÕES FUNDAMENTAIS
 
 O quadro "Avaliações fundamentais para este paciente" (ver documento 00) cita apenas: EWGSOP2 2019 (PMID 30312372, doi:10.1093/ageing/afy169) para preensão, sentar e levantar, marcha e panturrilha em 60+; diretriz mundial de quedas 2022 (PMID 36178003, doi:10.1093/ageing/afac205) para TUG, equilíbrio e marcha em quem caiu; ACSM 2015 (PMID 26473759, doi:10.1249/MSS.0000000000000664) para a decisão sobre testes de esforço. Todas conferidas no PubMed em 26/11/2026. O restante é critério prático, marcado assim na tela.
-
-## ATUALIZAÇÃO 16/12/2026 — TESTES FEITOS À DISTÂNCIA
-
-Para o atendimento online, o quadro de avaliações fundamentais cita: Zischke C et al. J Glob Health 2021;11:04072 (PMID 34956637, doi:10.7189/jogh.11.04072) e Espin A et al. Int J Environ Res Public Health 2022;19:7109 (PMID 35742358, doi:10.3390/ijerph19127109). Limites: a revisão fala em populações limitadas e amostras pequenas; o estudo do sentar e levantar é em adultos saudáveis de 18 a 65 anos, não em idosos. Compare reavaliações feitas do mesmo jeito (online com online, presencial com presencial).

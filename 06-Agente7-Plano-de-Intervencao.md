@@ -264,7 +264,3 @@ Os cartões de serviço (fisioterapia, musculação, Pilates e medicina chinesa)
 ## PRÓXIMO PASSO SUGERIDO
 
 Detalhar o **Agente 8 — Relatório e Devolutiva** (Etapas 7 e 8 do prompt-mestre): como transformar o Perfil Integrado e o Plano de Intervenção em um relatório compreensível ao paciente e tecnicamente adequado ao profissional, seguindo o roteiro de conversa RECONHECER → MOSTRAR → EXPLICAR → PRIORIZAR → PROJETAR → PLANEJAR, sem linguagem alarmista.
-
-## ATUALIZAÇÃO 16/12/2026 — PLANO NO ATENDIMENTO ONLINE
-
-À distância o único serviço é a **musculação consciente** (decisão do profissional). Com dor forte ou persistente, inflamação ou sinal de alerta: avaliação presencial com fisioterapeuta ou médico antes do treino online. O sistema não tem referência conferida específica para musculação à distância, e isso aparece na ressalva. Regra em `lib/integracao/servicos.ts` (`SERVICOS_ONLINE`); se a clínica passar a oferecer outro serviço online, é só incluí-lo nessa lista.
